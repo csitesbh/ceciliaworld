@@ -4,13 +4,23 @@ COMO COLOCAR NO AR (GitHub Pages)
 1. Crie um repositório no GitHub e suba tudo o que está nesta pasta, com as subpastas img, codigo e sons.
    O arquivo index.html tem que ficar na raiz, não dentro de outra pasta.
 2. No repositório: Settings > Pages > Branch: main > Save.
-3. Abra o endereço no celular dela, em pé ou deitado, e aperte a seta verde.
-4. No Chrome do Android: menu de três pontinhos > Adicionar à tela inicial.
-   Depois da primeira vez aberto, o jogo funciona sem internet.
+3. Abra o endereço no Chrome do celular dela, em pé ou deitado, e aperte a seta verde.
+
+COMO INSTALAR NO CELULAR
+1. Abra o endereço do jogo no Chrome do celular.
+2. Na tela de abertura, toque no botão "Instalar no celular" e confirme.
+   Se o Chrome não abrir a janela de instalar, o próprio botão mostra o passo a passo.
+3. Abra pelo ícone novo que aparece na tela do celular.
+   O que ela já jogou nesse endereço, nesse Chrome, continua lá. Depois da primeira vez aberto, funciona sem internet.
+O Android mostra por um instante uma tela dele com a logo e o nome. Isso é do celular e não tem como tirar.
 
 JÁ TINHA A VERSÃO ANTIGA NO AR?
-Suba os arquivos novos por cima dos antigos (as pastas antigas js e os desenhos da pasta img podem ser apagados).
-O progresso dela continua, porque fica guardado no celular. Se a tela antiga ainda aparecer, feche o jogo e abra de novo.
+Suba os arquivos novos por cima dos antigos, no mesmo repositório (as pastas antigas js e os desenhos da pasta img podem ser apagados,
+menos logo, capa, capa_pe, tela1, tela2 e tela3).
+O progresso dela continua, porque fica guardado no celular e não no site. Para isso, use o mesmo endereço, o mesmo celular e o mesmo navegador.
+O jogo guarda sozinho uma cópia do progresso quando a versão muda: Modo do papai > Voltar para a cópia.
+Se ela jogou em outro endereço ou em outro arquivo: Modo do papai > Copiar o progresso, e no jogo novo > Usar o progresso colado.
+Se a tela antiga ainda aparecer, feche o jogo e abra de novo.
 
 ATENÇÃO: página do GitHub Pages é pública. Quem tiver o endereço vê o jogo, o nome e o desenho dela.
 O nome pode ser trocado no modo do papai ou no arquivo codigo/config.js.
@@ -29,7 +39,7 @@ O QUE TEM NO JOGO
 - Guarda-roupa para misturar tudo, celular rosa com as bonecas dela e o álbum das lições.
 
 MODO DO PAPAI
-Segure a estrelinha roxa do menu (canto de cima) por 3 segundos.
+Segure a estrelinha roxa da tela de abertura (canto de cima) por 3 segundos.
 Lá dá para gravar a sua voz no lugar da voz pronta, mudar o nome da cidade, o tempo de jogo e os volumes,
 pular de fase, ver o que ela já aprendeu, mudar o nível de cada matéria, dar moedas, liberar as roupas
 e copiar o progresso para outro celular.

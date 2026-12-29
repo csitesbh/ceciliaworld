@@ -12,13 +12,17 @@ const EASE = { li: t => t, io: t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - 
 let T = 0, VEL = 1, ZOOM = 1;
 
 /* ---------- guardar ---------- */
-const CHAVE = 'cecilia-vila-1';
+const CHAVE = 'cecilia-vila-1', VERSAO = '2026-12-29';
 const NOVO = () => ({ v: 1, historia: 'inicio', fase: 0, rodada: 0, casa: null, roupa: 'cec', chapeu: null, mala: [], moveis: [], mundos: {}, noite: false, usado: 0, ultima: Date.now(), dormiu: 0, ajustes: {}, diario: [], bonecas: [], qual: 0, luz: false, moedas: 0, comprou: {}, feitas: {}, nivel: {}, serie: {}, aqui: 'casa', carro: null, caoLimpo: 0, dono: 0, nomeCao: '' });
 let ES = NOVO();
 const Guarda = {
-  le() { try { const t = localStorage.getItem(CHAVE); if (t) { const o = JSON.parse(t); if (o && o.v === 1) ES = atualiza(Object.assign(NOVO(), o), o); } } catch (e) { } },
+  le() { try { const t = localStorage.getItem(CHAVE); if (t) { const o = JSON.parse(t); if (o && o.v === 1) { if (o.vj !== VERSAO) this.copia(t); ES = atualiza(Object.assign(NOVO(), o), o); ES.vj = VERSAO; } } } catch (e) { } },
+  // uma cópia do progresso fica guardada antes de cada versão nova e antes de apagar tudo
+  copia(t) { try { const x = t || localStorage.getItem(CHAVE); if (x && x.length > 420) localStorage.setItem(CHAVE + '-copia', JSON.stringify({ d: Date.now(), t: x })); } catch (e) { } },
+  temCopia() { try { const c = JSON.parse(localStorage.getItem(CHAVE + '-copia')); return c && c.t ? new Date(c.d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''; } catch (e) { return ''; } },
+  volta() { try { const o = JSON.parse(JSON.parse(localStorage.getItem(CHAVE + '-copia')).t); if (!o || o.v !== 1) return false; ES = atualiza(Object.assign(NOVO(), o), o); ES.vj = VERSAO; this.grava(); return true; } catch (e) { return false; } },
   grava() { try { ES.ultima = Date.now(); localStorage.setItem(CHAVE, JSON.stringify(ES)); } catch (e) { } },
-  zera() { const a = ES.ajustes; ES = NOVO(); ES.ajustes = a; this.grava(); },
+  zera() { if (ES.casa) this.copia(); const a = ES.ajustes; ES = NOVO(); ES.ajustes = a; ES.vj = VERSAO; this.grava(); },
   anota(t) { ES.diario.push([Date.now(), t]); if (ES.diario.length > 120) ES.diario.splice(0, ES.diario.length - 120); }
 };
 // quem já jogava a versão anterior continua de onde parou, com a cidade acesa e um presentinho em moedas
@@ -61,6 +65,7 @@ function carrega(nomes, prog) {
     i.onload = () => { IMG[k] = i; fim(); };
     i.onerror = () => { // se faltar um desenho, o jogo continua com uma caixinha no lugar
       const s = SPR[k] || (PECA[k] ? PECA[k].slice(2) : [80, 80]), c = document.createElement('canvas'); c.width = s[0]; c.height = s[1]; const g = c.getContext('2d');
+      if (k === 'capa') { const l = g.createLinearGradient(0, 0, 0, s[1]); [[0, '#1c1450'], [.3, '#4540a2'], [.55, '#8a55a6'], [.56, '#2f6a38'], [1, '#123326']].forEach(q => l.addColorStop(...q)); g.fillStyle = l; g.fillRect(0, 0, s[0], s[1]); IMG[k] = c; return fim(); } // sem a abertura, fica o céu
       g.fillStyle = '#ffd9a8'; g.strokeStyle = COR; g.lineWidth = 6; g.beginPath(); g.rect(4, 4, s[0] - 8, s[1] - 8); g.fill(); g.stroke(); IMG[k] = c; console.warn('faltou a imagem', k); fim();
     };
     i.src = (window.EMBUTIDO && EMBUTIDO[k]) || 'img/' + k + '.webp';

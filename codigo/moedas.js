@@ -6,7 +6,7 @@ const PRECOS = {
   c: { heroi: 20, boi: 14, jeans: 14, orelha: 15, bomber: 16, puffer: 18, xadrez: 12, prata: 18, estrelas: 45 },
   b: { heroi: 15, boi: 10, preta: 8, jogger: 8, cargo: 10, clara: 8, shortj: 9, brilho: 12, plissada: 12 },
   s: { heroi: 15, boi: 10, plat: 10, lilas: 8, colorido: 10, botinha: 10, altinho: 9, glitter: 12, joelho: 30 },
-  h: { boi: 6 }, k: { trancas: 60 }, e: { coracao: 30 }
+  h: { boi: 6 }, k: { trancas: 60, rabao: 40, coroa: 40, franja: 40 }, e: { coracao: 30 }
 }, PRECO_ARCO = 40; // as pontas de arco-íris do cabelo
 const chaveItem = (c, id) => c + '_' + id;
 const preco = (c, id) => { const p = PRECOS[c] && PRECOS[c][id]; return !p || ES.livreTudo || (ES.comprou && ES.comprou[chaveItem(c, id)]) ? 0 : p; };

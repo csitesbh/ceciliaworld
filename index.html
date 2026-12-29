@@ -6,47 +6,67 @@
 <title>Cecília World</title>
 <meta name="description" content="Um joguinho feito pelo papai.">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#d94a9b">
+<meta name="theme-color" content="#2a1f63">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone192.png"><link rel="apple-touch-icon" href="icone192.png">
-<link rel="stylesheet" href="codigo/estilo.css?v=2b381d28b0">
+<style>/* a abertura aparece antes de tudo, sem esperar o resto do jogo */
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1f63}
+#carrega{position:fixed;inset:0;z-index:4;overflow:hidden;background:linear-gradient(#1c1450,#4540a2 32%,#8a55a6 45%,#2f6a38 74%,#123326);color:#fff6dc;font-family:DynaPuff,Fredoka,system-ui,sans-serif;font-weight:600;text-align:center;-webkit-user-select:none;user-select:none;transition:opacity .45s}
+#carrega img{position:absolute;-webkit-user-drag:none}#carrega .fundo{left:0;top:0;width:100%;height:100%;object-fit:cover}#carrega .logo{left:9%;top:3%;width:82%;height:auto;filter:drop-shadow(0 6px 10px rgba(20,10,50,.35));animation:flutua 3.6s infinite ease-in-out}
+@keyframes flutua{50%{transform:translateY(-5px) scale(1.012)}}
+#carrega .pe{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 3.4vh);display:flex;flex-direction:column;align-items:center;gap:10px}
+#carrega .espera{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:18px;text-shadow:0 2px 5px rgba(10,20,20,.65)}#carrega .espera p{margin:0}
+#carrega .barra{position:relative;width:min(300px,100%);height:20px;border-radius:14px;border:3.5px solid #2e1610;background:rgba(22,18,62,.72);box-shadow:0 0 0 3px #fff}
+#carrega .barra i{position:relative;display:block;height:100%;min-width:14px;width:0;border-radius:10px;background:linear-gradient(#ffe885,#ffc02e);transition:width .8s ease-out;animation:comeca 14s ease-out forwards}
+@keyframes comeca{to{min-width:15%}}
+#carrega .barra i::after{content:"";position:absolute;right:-17px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;background:radial-gradient(circle,#fffde0 0 18%,rgba(255,226,110,.85) 30%,rgba(255,214,84,.28) 52%,transparent 70%);animation:brilha 1s infinite ease-in-out}
+@keyframes brilha{50%{transform:scale(1.28)}}
+#carrega.lado .pe{left:auto;right:auto}#carrega.lado .espera{width:100%;font-size:16px}#carrega .espera{width:min(300px,66vw)}#carrega .barra{box-sizing:border-box}#carrega .so{display:none}
+@media (orientation:portrait) and (max-height:820px){#carrega .pe{bottom:calc(env(safe-area-inset-bottom,0px) + 1.9vh);gap:7px}#carrega #jogarpe{width:96px;height:96px}}
+</style>
+<link rel="stylesheet" href="codigo/estilo.css?v=3eb2e9ff">
 </head>
 <body>
 <canvas id="tela" aria-label="Jogo da Cecília"></canvas>
-<div id="carrega"><img src="img/logo.webp" alt="Cecília World"><p>Arrumando a cidade...</p><div class="barra"><i id="prog"></i></div></div>
-<div id="gira"><div></div><p>Vire o celular de lado</p></div>
+<div id="carrega"><picture><source media="(orientation:portrait)" srcset="img/capa_pe.webp"><img class="fundo" src="img/capa.webp" alt="" fetchpriority="high"></picture><img class="logo" src="img/logo.webp" alt="Cecília World" fetchpriority="high">
+<div class="pe"><div class="espera"><p>Acendendo a cidade...</p><div class="barra"><i id="prog"></i></div></div><button class="so" id="jogarpe" aria-label="Jogar"></button><button class="so inst" id="instpe"></button></div><button class="so" id="papaipe" aria-label="Modo do papai"></button></div>
+<script>/* onde ficam o desenho e a logo: igual na espera e na abertura do jogo */
+function lugarCapa(W){var a=Math.max(1,W/1683),w=1383*a,o=W>=w?Math.max(0,1683*a-W):300*a+(w-W)/2,X=function(v){return(300+v/1920*1383)*a-o},Y=function(v){return(v/1080*778-18)*a},l=X(430),t=l>=340;return{a:a,o:o,X:X,Y:Y,ll:t?Math.min(470,l-8):Math.min(400,W*.42),lx:t?Math.max(Math.min(470,l-8)/2+8,l/2):Math.min(W*.74,W-215),ly:t?168:134}}
+function arrumaCapa(){var e=document.getElementById('carrega');if(!e)return;var w=innerWidth,h=innerHeight,f=e.querySelector('.fundo').style,l=e.querySelector('.logo').style,p=e.querySelector('.pe').style,d=w>h;e.classList.toggle('lado',d);if(d){var s=h/720,c=lugarCapa(w/h*720);f.objectFit='fill';f.left=-c.o*s+'px';f.width=1683*c.a*s+'px';f.height=720*c.a*s+'px';l.width=c.ll*s+'px';l.left=(c.lx-c.ll/2)*s+'px';l.top=(c.ly-c.ll*.3017)*s+'px';var b=Math.min(230,w*.24);p.left=Math.min(c.X(1590)*s-b/2,w-b-14)+'px';p.width=b+'px';p.bottom=60*s+'px'}else{f.objectFit='cover';f.left='0';f.width=f.height='100%';var k=Math.max(w/1080,h/2400),t=782*k-(2400*k-h)/2-16,q=Math.min(w*.86,(t-10)/.6034,440);l.width=q+'px';l.left=(w-q)/2+'px';l.top=Math.max(8,(t-q*.6034)*.62)+'px';p.left=p.width=p.bottom=''}}
+arrumaCapa();addEventListener('resize',arrumaCapa)</script>
 <section id="papai" hidden aria-label="Modo do papai"></section>
-<script src="codigo/config.js?v=2b381d28b0"></script>
-<script src="codigo/dados.js?v=2b381d28b0"></script>
-<script src="codigo/pecas.js?v=2b381d28b0"></script>
-<script src="codigo/vozes1.js?v=2b381d28b0"></script>
-<script src="codigo/imagens1.js?v=2b381d28b0"></script>
-<script src="codigo/imagens2.js?v=2b381d28b0"></script>
-<script src="codigo/imagens3.js?v=2b381d28b0"></script>
-<script src="codigo/imagens4.js?v=2b381d28b0"></script>
-<script src="codigo/imagens5.js?v=2b381d28b0"></script>
-<script src="codigo/imagens6.js?v=2b381d28b0"></script>
-<script src="codigo/imagens7.js?v=2b381d28b0"></script>
-<script src="codigo/motor.js?v=2b381d28b0"></script>
-<script src="codigo/boneca.js?v=2b381d28b0"></script>
-<script src="codigo/coisas.js?v=2b381d28b0"></script>
-<script src="codigo/mundo.js?v=2b381d28b0"></script>
-<script src="codigo/povo.js?v=2b381d28b0"></script>
-<script src="codigo/cidade.js?v=2b381d28b0"></script>
-<script src="codigo/cenas.js?v=2b381d28b0"></script>
-<script src="codigo/guarda.js?v=2b381d28b0"></script>
-<script src="codigo/moedas.js?v=2b381d28b0"></script>
-<script src="codigo/mapa.js?v=2b381d28b0"></script>
-<script src="codigo/lugares.js?v=2b381d28b0"></script>
-<script src="codigo/shopping.js?v=2b381d28b0"></script>
-<script src="codigo/historia.js?v=2b381d28b0"></script>
-<script src="codigo/licoes.js?v=2b381d28b0"></script>
-<script src="codigo/conteudo.js?v=2b381d28b0"></script>
-<script src="codigo/missoes.js?v=2b381d28b0"></script>
-<script src="codigo/abertura.js?v=2b381d28b0"></script>
-<script src="codigo/papai.js?v=2b381d28b0"></script>
+<script src="codigo/config.js?v=861a958b"></script>
+<script src="codigo/dados.js?v=ecefa63f"></script>
+<script src="codigo/pecas.js?v=ce089f38"></script>
+<script src="codigo/vozes1.js?v=81d2087f"></script>
+<script src="codigo/imagens1.js?v=99216e4a"></script>
+<script src="codigo/imagens2.js?v=f193d3eb"></script>
+<script src="codigo/imagens3.js?v=ed8895b1"></script>
+<script src="codigo/imagens4.js?v=0e763aa9"></script>
+<script src="codigo/imagens5.js?v=a6e08a84"></script>
+<script src="codigo/imagens6.js?v=052efede"></script>
+<script src="codigo/imagens7.js?v=546e11ec"></script>
+<script src="codigo/motor.js?v=17284e92"></script>
+<script src="codigo/boneca.js?v=19a0202d"></script>
+<script src="codigo/coisas.js?v=db7727a4"></script>
+<script src="codigo/mundo.js?v=d9dd7339"></script>
+<script src="codigo/povo.js?v=bf7a84da"></script>
+<script src="codigo/cidade.js?v=8124b21b"></script>
+<script src="codigo/cenas.js?v=c8340e38"></script>
+<script src="codigo/guarda.js?v=16005395"></script>
+<script src="codigo/moedas.js?v=0ecba7ae"></script>
+<script src="codigo/mapa.js?v=9933ef97"></script>
+<script src="codigo/lugares.js?v=a2a6ccde"></script>
+<script src="codigo/shopping.js?v=e5f119bc"></script>
+<script src="codigo/historia.js?v=128ceeb3"></script>
+<script src="codigo/licoes.js?v=5cb6887e"></script>
+<script src="codigo/conteudo.js?v=4208e562"></script>
+<script src="codigo/missoes.js?v=b8cb2a44"></script>
+<script src="codigo/abertura.js?v=d5b3f098"></script>
+<script src="codigo/capa.js?v=16081912"></script>
+<script src="codigo/papai.js?v=b01f4486"></script>
 </body>
 </html>
