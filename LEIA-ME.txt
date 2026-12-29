@@ -1,0 +1,48 @@
+CECÍLIA WORLD
+
+COMO COLOCAR NO AR (GitHub Pages)
+1. Crie um repositório no GitHub e suba tudo o que está nesta pasta, com as subpastas img, codigo e sons.
+   O arquivo index.html tem que ficar na raiz, não dentro de outra pasta.
+2. No repositório: Settings > Pages > Branch: main > Save.
+3. Abra o endereço no celular dela, em pé ou deitado, e aperte a seta verde.
+4. No Chrome do Android: menu de três pontinhos > Adicionar à tela inicial.
+   Depois da primeira vez aberto, o jogo funciona sem internet.
+
+JÁ TINHA A VERSÃO ANTIGA NO AR?
+Suba os arquivos novos por cima dos antigos (as pastas antigas js e os desenhos da pasta img podem ser apagados).
+O progresso dela continua, porque fica guardado no celular. Se a tela antiga ainda aparecer, feche o jogo e abra de novo.
+
+ATENÇÃO: página do GitHub Pages é pública. Quem tiver o endereço vê o jogo, o nome e o desenho dela.
+O nome pode ser trocado no modo do papai ou no arquivo codigo/config.js.
+
+O QUE TEM NO JOGO
+- Abertura nova: ela chega na Cidade Vagalume apagada, liga os fios por cor na Estação de Luz,
+  escolhe a casa, paga com moedas e ganha a chave.
+- Mapa em um terreno só, com ruas que viram e carros passando devagar. Tocou no lugar, ela aparece lá.
+- 21 lugares para entrar: casa com quintal, padaria, shopping de dois andares com escada rolante,
+  praia, fazenda, parque, parque de diversões, floresta, escola, centro de ciências, hospital,
+  veterinária, polícia e bombeiros, prefeitura e museu, teatro, loja de carros e casas dos vizinhos.
+- 60 lições dadas pelos moradores (português, matemática, ciências, história e geografia, artes e cuidar de mim).
+  O nível sobe e desce sozinho, conforme ela acerta.
+- Missões valem moedas. As roupas mais modernas, a jaqueta de estrelas, as tranças gigantes e o carro
+  custam moedas do jogo. Nada custa dinheiro de verdade.
+- Guarda-roupa para misturar tudo, celular rosa com as bonecas dela e o álbum das lições.
+
+MODO DO PAPAI
+Segure a estrelinha roxa do menu (canto de cima) por 3 segundos.
+Lá dá para gravar a sua voz no lugar da voz pronta, mudar o nome da cidade, o tempo de jogo e os volumes,
+pular de fase, ver o que ela já aprendeu, mudar o nível de cada matéria, dar moedas, liberar as roupas
+e copiar o progresso para outro celular.
+As gravações ficam só no celular em que foram feitas.
+
+PARA USAR ARQUIVOS DE VOZ SEUS
+Coloque os arquivos na pasta sons com o nome da fala (exemplo: prefeito_chegada.mp3)
+e escreva o nome deles na lista vozesGravadas do arquivo codigo/config.js.
+
+O QUE FICA GUARDADO
+Só no próprio celular. O jogo não tem anúncio, compra, conversa com estranhos nem envio de dados.
+
+CRÉDITOS
+Vozes prontas geradas com o modelo Kokoro (licença Apache 2.0), com ajuste de altura para cada personagem.
+Se você trocar o nome dela ou o texto de alguma fala, essa fala passa a sair com a voz do aparelho.
+Letras: Titan One, DynaPuff e Fredoka, de uso livre (licença SIL OFL 1.1).
