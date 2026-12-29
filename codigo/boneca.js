@@ -37,9 +37,12 @@ const RECORTE = { e: [[150, 795], [452, 795], [452, 850], [447, 878], [443, 920]
 const REMENDO = 'M366 660L538 660C540 690 546 720 548 754C510 768 396 768 356 754C358 720 364 690 366 660z';
 const SEM_CABELO = { rabao: 1, coroa: 1, franja: 1 }; // penteados com cor própria: o rosto vem sem o cabelo castanho
 const ABA = [[0, 177], [139, 177], [342, 206], [572, 218], [723, 192], [735, 0], [900, 0], [900, 1030], [0, 1030]]; // chapéu de boiadeira: o cabelo volumoso não passa por cima da aba
-const noChapeu = (g, L, sem, f) => { const a = SEM_CABELO[L.k[0]] && L.h && L.h[0] === 'boi' && !sem.chapeu; if (a) { g.save(); poligono(g, ABA); g.clip(); } f(); if (a) g.restore(); };
+const RETA = { franja: .0803 }; // com a franja reta, a cabeça fica reta também (rosto, óculos, maquiagem e chapéu viram juntos)
+const reta = (g, K, f) => { const a = RETA[K]; if (!a) return f(); g.save(); g.translate(452, 694); g.rotate(a); g.translate(-452, -694); f(); g.restore(); };
+const noChapeu = (g, L, sem, f) => { const K = L.k[0], a = SEM_CABELO[K] && L.h && L.h[0] === 'boi' && !sem.chapeu; if (a) { g.save(); reta(g, K, () => poligono(g, ABA)); g.clip(); } f(); if (a) g.restore(); };
 function pintaCabeca(g, L, sem = {}) { // rosto, cabelo da frente e enfeites
-  const K = L.k[0], solto = K === 'solto' || K === 'meio'; if (K === 'trancas' && !sem.rosto) peca(g, 'km_trancas'); peca(g, SEM_CABELO[K] ? 'cab_nu' : solto ? 'cab_frente' : 'cab_preso'); if (sem.rosto) sem.rosto(g); noChapeu(g, L, sem, () => peca(g, 'kf_' + K)); if (L.e && !sem.olho) peca(g, 'e_' + L.e[0]); if (L.q && !(sem.boca && L.q[0] === 'batom')) peca(g, 'q_' + L.q[0]); if (L.o) peca(g, `o_${L.o[0]}_${L.o[1]}`); if (L.p) peca(g, `p_${L.p[0]}_0`); if (L.h && !sem.chapeu) peca(g, `h_${L.h[0]}_${L.h[1]}`);
+  const K = L.k[0], solto = K === 'solto' || K === 'meio'; if (K === 'trancas' && !sem.rosto) peca(g, 'km_trancas'); reta(g, K, () => { peca(g, SEM_CABELO[K] ? 'cab_nu' : solto ? 'cab_frente' : 'cab_preso'); if (sem.rosto) sem.rosto(g); }); noChapeu(g, L, sem, () => peca(g, 'kf_' + K));
+  reta(g, K, () => { if (L.e && !sem.olho) peca(g, 'e_' + L.e[0]); if (L.q && !(sem.boca && L.q[0] === 'batom')) peca(g, 'q_' + L.q[0]); if (L.o) peca(g, `o_${L.o[0]}_${L.o[1]}`); if (L.p) peca(g, `p_${L.p[0]}_0`); if (L.h && !sem.chapeu) peca(g, `h_${L.h[0]}_${L.h[1]}`); });
 }
 function pintaTras(g, L, sem = {}) { // o que fica atrás do corpo
   const K = L.k[0], x = L.x, pt = PONTAS[L.k[1]]; if (x) { if (x[0] === 'fitas') { const M = itemDe('c', L.c[0])[3].mao, A = [[160, 540], [716, 428]]; ['e', 'd'].forEach((s, i) => { const k = Math.min(1, i ? (BW - 3 - M[1][0]) / 149 : (M[0][0] - 3) / 160); g.save(); g.translate(M[i][0], M[i][1] + BT); g.scale(k, k); g.translate(-A[i][0], -A[i][1] - BT); peca(g, 'x_fitas_' + s); g.restore(); }); } else if (x[0] !== 'colete') peca(g, `x_${x[0]}_${x[1]}`); }
@@ -67,7 +70,7 @@ const Boneca = {
     const B = itemDe('b', L.b[0]), sem = { chapeu: !!ES.chapeu }, faz = (w, h, fn, x = 0, y = 0) => { const c = lona(w, h), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.translate(-x, -y); fn(g); return c; };
     IMG.cec_b = faz(BW, BH, g => pintaTras(g, L, sem)); IMG.cec_c = faz(BW, BH, g => pintaCorpo(g, L, sem)); IMG.cec_pe = faz(270, 270, g => pintaPerna(g, L, 'e'), BOX_E[0], BOX_E[1]); IMG.cec_pd = faz(270, 270, g => pintaPerna(g, L, 'd'), BOX_D[0], BOX_D[1]);
     IMG.cec = faz(BW, BH, g => { g.drawImage(IMG.cec_b, 0, 0); if (B[3].t) { g.drawImage(IMG.cec_pe, BOX_E[0], BOX_E[1]); g.drawImage(IMG.cec_pd, BOX_D[0], BOX_D[1]); } g.drawImage(IMG.cec_c, 0, 0); });
-    for (const t of ['pisca', 'feliz', 'boca']) { const F = FACE.cec[t], o = t === 'boca' ? [394.1, 581.8] : [281.2, 471.4]; IMG['cec_' + t] = faz(F[2], F[3], g => { pintaCabeca(g, L, { ...sem, olho: t !== 'boca', boca: t === 'boca', rosto: q => q.drawImage(IMG['pijama_' + t], ...o) }); g.globalCompositeOperation = 'destination-in'; g.drawImage(IMG['pijama_' + t], ...o); }, F[0], F[1]); }
+    for (const t of ['pisca', 'feliz', 'boca']) { const F = FACE.cec[t], o = t === 'boca' ? [394.1, 581.8] : [281.2, 471.4]; IMG['cec_' + t] = faz(F[2], F[3], g => { pintaCabeca(g, L, { ...sem, olho: t !== 'boca', boca: t === 'boca', rosto: q => q.drawImage(IMG['pijama_' + t], ...o) }); g.globalCompositeOperation = 'destination-in'; reta(g, L.k[0], () => g.drawImage(IMG['pijama_' + t], ...o)); }, F[0], F[1]); }
     CAM.cec = B[3].t ? Object.assign(CAM_CEC, { s: B[3].saia ? 1 : 0 }) : {}; const G = GENTE.cec, M = itemDe('c', L.c[0])[3].mao; G.cauda = B[3].t ? 0 : 1; G.mao = M.map(q => [q[0] / BW, (q[1] + BT) / BH]); for (const k of [...PREP.keys()]) if (k.startsWith('cec')) PREP.delete(k);
   },
   mini: new Map(),
