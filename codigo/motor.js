@@ -12,7 +12,7 @@ const EASE = { li: t => t, io: t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - 
 let T = 0, VEL = 1, ZOOM = 1;
 
 /* ---------- guardar ---------- */
-const CHAVE = 'cecilia-vila-1', VERSAO = '2026-12-29';
+const CHAVE = 'cecilia-vila-1', VERSAO = '2026-12-30';
 const NOVO = () => ({ v: 1, historia: 'inicio', fase: 0, rodada: 0, casa: null, roupa: 'cec', chapeu: null, mala: [], moveis: [], mundos: {}, noite: false, usado: 0, ultima: Date.now(), dormiu: 0, ajustes: {}, diario: [], bonecas: [], qual: 0, luz: false, moedas: 0, comprou: {}, feitas: {}, nivel: {}, serie: {}, aqui: 'casa', carro: null, caoLimpo: 0, dono: 0, nomeCao: '' });
 let ES = NOVO();
 const Guarda = {
@@ -40,7 +40,7 @@ const Nome = () => { const n = NOME(); return n[0] + n.slice(1).toLocaleLowerCas
 const IMG = {}, PREP = new Map(), NOMES = Object.keys(SPR).concat(Object.keys(PECA));
 // os cenários grandes chegam depois que o jogo já abriu; se ela entrar antes, o jogo espera só aquele
 const DEPOIS = new Set('bone trancas ruiva caio mae pai vovo vovoh carteiro florista pipoca medica prof cient policial bombeiro vet enferm vendedora pizzaiolo cabeleira fazendeiro salvavidas magica'.split(' '));
-const TARDE = n => n.startsWith('f_') || n.startsWith('casat_') || n.startsWith('rc_') || (DEPOIS.has(n.replace(/_(boca|c|feliz|pd|pe|pisca)$/, '')) && !/_m$/.test(n)), PEND = {}, SCR = {};
+const TARDE = n => n.startsWith('f_') || n.startsWith('k_') || n.startsWith('casat_') || n.startsWith('rc_') || (DEPOIS.has(n.replace(/_(boca|c|feliz|pd|pe|pisca)$/, '')) && !/_m$/.test(n)), PEND = {}, SCR = {};
 // no jogo publicado, os desenhos e as vozes que chegam depois vêm em pacotinhos (PACOTES diz em qual cada um está)
 const roteirinho = u => SCR[u] = SCR[u] || new Promise(ok => { const t = n => { const e = document.createElement('script'); e.src = u; e.onload = () => ok(1); e.onerror = () => { e.remove(); n ? setTimeout(() => t(n - 1), 2500) : (delete SCR[u], ok(0)); }; document.head.appendChild(e); }; t(2); });
 const pegaUm = async n => {
@@ -125,7 +125,11 @@ function letra(c, t, x, y, tam, cor = '#fff', borda = COR, larg = .2, alinha = '
   tam *= .94; c.font = `400 ${tam}px ${FONTE}`; c.textAlign = alinha; c.textBaseline = 'middle'; c.lineJoin = 'round'; y -= tam * .035;
   if (borda) { c.strokeStyle = borda; c.lineWidth = tam * (larg + .03); c.strokeText(t, x, y); if (tam > 34 && cor[0] === '#') { c.fillStyle = cor === '#fff' || cor === '#ffffff' ? '#ffd3e8' : escurece(cor); c.fillText(t, x, y + tam * .022); c.fillStyle = cor; c.fillText(t, x, y - tam * .030); return; } } c.fillStyle = cor; c.fillText(t, x, y);
 }
-function luz(c, x, y, r, cor = '255,232,130', a = .8) { if (!(r > 0)) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(.45, `rgba(${cor},${a * .42})`); g.addColorStop(1, `rgba(${cor},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+const LUZ_C = new Map(); // cada cor de brilho é desenhada uma vez só, para o jogo ficar leve
+function luz(c, x, y, r, cor = '255,232,130', a = .8) {
+  if (!(r > 0) || !(a > 0)) return; let s = LUZ_C.get(cor); if (!s) { s = document.createElement('canvas'); s.width = s.height = 128; const q = s.getContext('2d'), g = q.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, `rgba(${cor},1)`); g.addColorStop(.45, `rgba(${cor},.42)`); g.addColorStop(1, `rgba(${cor},0)`); q.fillStyle = g; q.fillRect(0, 0, 128, 128); if (LUZ_C.size > 60) LUZ_C.clear(); LUZ_C.set(cor, s); }
+  const v = c.globalAlpha, q = c.imageSmoothingQuality; c.globalAlpha = v * Math.min(1, a); c.imageSmoothingQuality = 'low'; c.drawImage(s, x - r, y - r, r * 2, r * 2); c.globalAlpha = v; c.imageSmoothingQuality = q;
+}
 function balao(c, x, y, w, h, bx, by) { // balão de fala com biquinho
   const px = clamp(bx, x + 62, x + w - 62); c.lineJoin = 'round'; c.beginPath(); c.moveTo(px - 26, y + h - 8); c.lineTo(bx, by); c.lineTo(px + 26, y + h - 8); c.closePath(); c.fillStyle = '#fff'; c.strokeStyle = COR; c.lineWidth = 6; c.stroke();
   caixa(c, x, y, w, h, 34, '#fff', 6, false); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(px - 22, y + h - 6); c.lineTo(bx + (px - bx) * .06, by - 8); c.lineTo(px + 22, y + h - 6); c.closePath(); c.fill();
@@ -273,7 +277,7 @@ class Botao {
   desenha(c) {
     if (!this.vis()) return; const x = this.px(), y = this.py(), p = this.pulsa() ? 1 + Math.sin(T * 6) * .07 : 1, r = this.r * p * (this.ap ? .9 : 1);
     if (this.pulsa()) luz(c, x, y, r * 2, '255,236,140', .75); bala(c, x, y, r, this.cor);
-    if (this.desenho) this.desenho(c, x, y, r); else pinta(c, this.ic, x, y, { larg: r * 1.24, ay: .5, flip: this.flip || undefined });
+    if (this.desenho) this.desenho(c, x, y, r); else pinta(c, this.ic, x, y, { larg: r * (this.ic === 'i_seta' ? 1.5 : 1.24), ay: .5, flip: this.flip || undefined });
   }
 }
 
@@ -355,9 +359,9 @@ function quadro(t) {
 let falhas = 0;
 function socorro(e) { if (!falhas) console.error('erro no quadro:', e && e.stack || e); if (sobre && falhas > 20) { falhas = 0; try { fechaSobre(); } catch (x) { sobre = null; } } if (++falhas > 25 && !trans && cena && cena.nome !== 'mapa') { falhas = 0; if (ES.mundos[cena.nome]) { cena.semGuardar = true; delete ES.mundos[cena.nome]; ES.novos = ES.moveis.slice(); } if (cx.reset) cx.reset(); vai(ES.historia === 'fases' || ES.historia === 'livre' ? 'mapa' : 'menu', {}); } }
 // o celular aparece em qualquer lugar
-const botoesDaTela = () => { const C = naTela(), l = (C && C.botoes || []).slice(); if (typeof BotCel !== 'undefined' && !sobre && cena) l.push(BotCel); return l; };
+const botoesDaTela = () => { const C = naTela(), l = (C && C.botoes || []).slice(); if (typeof BotCel !== 'undefined' && !sobre && cena) l.push(BotCel); if (typeof Chamado !== 'undefined') l.push(Chamado.bot); return l; };
 function desenhaTudo(dt) {
-  const C = naTela(); if (!C) return; cx.setTransform(E, 0, 0, E, 0, 0); cx.globalAlpha = 1; C.pinta(cx, dt); for (const b of botoesDaTela()) b.desenha(cx); if (typeof Moedas !== 'undefined') Moedas.pinta(cx, dt); Guia.desenha(cx, dt); pintaParts(cx, false); pintaLegenda(cx); pintaTrans(cx);
+  const C = naTela(); if (!C) return; cx.setTransform(E, 0, 0, E, 0, 0); cx.globalAlpha = 1; C.pinta(cx, dt); if (typeof Chamado !== 'undefined') { Chamado.veu(cx, dt); Chamado.lembra(dt); } for (const b of botoesDaTela()) b.desenha(cx); if (typeof Moedas !== 'undefined') Moedas.pinta(cx, dt); Guia.desenha(cx, dt); pintaParts(cx, false); pintaLegenda(cx); pintaTrans(cx);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { Guarda.grava(); solta_tudo(); try { Voz.cala(); Som.ctx && Som.ctx.suspend(); } catch (e) { } } else { ultimo = performance.now(); try { Som.ctx && Som.ctx.resume(); } catch (e) { } } });
 addEventListener('unhandledrejection', e => { if (e.reason instanceof Cancelado) e.preventDefault(); });

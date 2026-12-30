@@ -30,8 +30,8 @@ function irPara(i) {
 // quem ficou na padaria ou na rua volta para casa quando o jogo abre
 function recolhe() { for (const k in ES.mundos) { const l = ES.mundos[k]; for (let i = l.length - 1; i >= 0; i--) { const d = l[i]; const tira = q => (q.f || []).forEach(w => { if (w.enc !== 'cab') l.push({ ...w, x: d.x, y: d.y, enc: null, f: w.f }); }); if (d.t === 'ela' || (k !== 'casa' && (d.t === 'cao' || d.t === 'bebe'))) { tira(d); l.splice(i, 1); } else if (d.f) d.f = d.f.filter(q => q.t !== 'ela' && !(k !== 'casa' && (q.t === 'cao' || q.t === 'bebe'))); } } }
 (async () => {
-  Guarda.le(); recolhe(); arrumaBonecas(); ajusta(); if (!aj('nome')) ES.ajustes.nome = 'CECÍLIA'; const b = document.getElementById('prog');
-  await Promise.all([carrega(NOMES.filter(n => !TARDE(n)), k => b.style.width = Math.round(k * 100) + '%'), Voz.abre(), document.fonts ? Promise.race([Promise.all([document.fonts.load('400 40px "Titan One"', 'Íç'), document.fonts.load('600 40px DynaPuff', 'Íç')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { }) : 0]);
-  for (const k in DEF) if (DEF[k].spr) IMG[k] = IMG[DEF[k].spr]; try { speechSynthesis.getVoices(); } catch (e) { } cena = CENAS.menu; cena.nome = 'menu'; cena.entra({}); Capa.pronta(); requestAnimationFrame(t => { ultimo = t; quadro(t); }); window.PRONTO = 1; carregaResto();
+  Guarda.le(); recolhe(); arrumaBonecas(); ajusta(); if (!aj('nome')) ES.ajustes.nome = 'CECÍLIA';
+  await Promise.all([carrega(NOMES.filter(n => !TARDE(n)), k => andaBarra(70 + k * 26)), Voz.abre(), document.fonts ? Promise.race([Promise.all([document.fonts.load('400 40px "Titan One"', 'Íç'), document.fonts.load('600 40px DynaPuff', 'Íç')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { }) : 0]);
+  for (const k in DEF) if (DEF[k].spr) IMG[k] = IMG[DEF[k].spr]; try { speechSynthesis.getVoices(); } catch (e) { } cena = CENAS.menu; cena.nome = 'menu'; cena.entra({}); Capa.pronta(); requestAnimationFrame(t => { ultimo = t; quadro(t); }); await Capa.abriu(); window.PRONTO = 1; carregaResto();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
 })();

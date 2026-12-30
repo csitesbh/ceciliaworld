@@ -2,30 +2,40 @@
 /* As missões do mapa: quem chama, onde, o álbum de figurinhas e as missões especiais (o banho e o dono do cachorrinho). */
 const LUG_DE = { shopping2: 'shopping' }; // andar de cima do shopping é o mesmo lugar no mapa
 const CENA_DE = { terreno: ['casa'], policia: ['policia', 'bombeiros'] };
-const TODAS = () => Object.values(LIC);
+const TODAS = () => Object.values(LIC), cenaDe = id => LIC[id].cena || 'licao';
 const Missoes = {
   feita: id => !!(ES.feitas && ES.feitas[id]), quantas: () => Object.keys(ES.feitas || {}).filter(k => LIC[k]).length,
   // especiais: aparecem na hora certa da história
-  especiais() { const l = []; if (ES.historia !== 'livre') return l; if (ES.fase >= 3 && !ES.caoLimpo) l.push({ id: 'banho', lugar: 'vet', quem: 'vet', esp: 1 }); if (ES.caoLimpo && !ES.dono && this.quantas() >= 12) l.push({ id: 'dono', lugar: 'policia', quem: 'policial', esp: 1 }); return l; },
-  especialFeita(id) { if (id === 'banho') ES.caoLimpo = 1; if (id === 'dono') ES.dono = 1; ES.pinos = (ES.pinos || []).filter(p => p !== id); Guarda.anota(id === 'banho' ? 'deu banho e remédio no cachorro' : 'conheceu o antigo dono do cachorro'); Guarda.grava(); },
-  // três missões de cada vez, em lugares e matérias diferentes
-  pinos() {
-    if (ES.historia !== 'livre') return []; const esp = this.especiais(), F = ES.feitas || {}; let l = (ES.pinos || []).filter(id => LIC[id] && !(F[id] && F[id].t > (ES.pinoEm || 0))); const max = 3 - Math.min(1, esp.length);
-    if (l.length < max) { const lugs = new Set(l.map(id => LIC[id].lugar).concat(esp.map(e => e.lugar))), mats = new Set(l.map(id => LIC[id].m)); let c = embaralha(TODAS().filter(q => q.id !== 'fios' && !l.includes(q.id))); const nota = q => (F[q.id] ? 10 + (F[q.id].t - 1.7e12) / 1e12 * 5 + F[q.id].n : 0) + (mats.has(q.m) ? 2 : 0) + (ES.ultLic === q.id ? 30 : 0); c.sort((a, b) => nota(a) - nota(b)); for (const q of c) { if (l.length >= max) break; const g = LUG_DE[q.lugar] || q.lugar; if (lugs.has(g)) continue; if (mats.has(q.m) && mats.size < 6 && c.some(k => !mats.has(k.m) && !lugs.has(LUG_DE[k.lugar] || k.lugar) && !F[k.id])) continue; l.push(q.id); lugs.add(g); mats.add(q.m); } }
-    ES.pinos = l; return esp.slice(0, 1).concat(l.slice(0, max).map(id => ({ id, lugar: LUG_DE[LIC[id].lugar] || LIC[id].lugar, quem: LIC[id].quem })));
+  especiais() { const l = []; if (ES.historia !== 'livre') return l; if (ES.fase >= 3 && !ES.caoLimpo) l.push({ id: 'banho', lugar: 'vet', quem: 'vet', esp: 1 }); if (ES.caoLimpo && !ES.dono && this.quantas() >= 12) l.push({ id: 'dono', lugar: 'policia', quem: 'policial', esp: 1 }); const n = quantosPratos(); if (n >= PRATOS_FESTA && !ES.festas || n >= 10 && (ES.festaCom || 0) < 10) l.unshift({ id: 'festao', lugar: 'prefeitura', quem: 'prefeito', esp: 1 }); return l; },
+  especialFeita(id) { if (id === 'banho') ES.caoLimpo = 1; if (id === 'dono') ES.dono = 1; if (ES.vez === id) { ES.vez = null; ES.vezN = 0; } Guarda.anota(id === 'banho' ? 'deu banho e remédio no cachorro' : 'conheceu o antigo dono do cachorro'); Guarda.grava(); },
+  // a missão da vez: UMA só, para ela saber direitinho aonde ir. Depois de uma receita vem uma lição de outra matéria, em outro lugar
+  escolhe() {
+    const F = ES.feitas || {}, u = ES.ultimas || [], q0 = LIC[u[0]], lug = q => LUG_DE[q.lugar] || q.lugar, um = u.slice(0, 3).map(id => LIC[id] && LIC[id].m), coz = q0 && q0.m === 'coz';
+    const nota = q => (F[q.id] ? 60 + F[q.id].n * 4 + (F[q.id].t - 1.7e12) / 1e12 * 9 : 0) + (um.includes(q.m) && q.m !== 'coz' ? 20 : 0) + (q0 && lug(q0) === lug(q) ? 12 : 0) + (u.includes(q.id) ? 40 : 0) + (q.m === 'coz' ? (coz ? 40 : -15) + (q.ord || 0) * .8 : rnd(8));
+    const l = TODAS().filter(q => q.id !== 'fios').map(q => [nota(q), q.id]).sort((a, b) => a[0] - b[0]); return l.length ? l[0][1] : null;
   },
+  vez() {
+    if (ES.historia !== 'livre' || ES.noite) return null; const esp = this.especiais(), id = ES.vez, e = esp.find(q => q.id === id) || (esp.length && !(LIC[id] && ES.vezN === 0) && esp[0]); if (e) { ES.vez = e.id; return e; }
+    if (!LIC[id] || ES.vezN > 1) { ES.vez = this.escolhe(); ES.vezN = 0; } const q = LIC[ES.vez]; return q ? { id: q.id, lugar: LUG_DE[q.lugar] || q.lugar, quem: q.quem } : null;
+  },
+  pinos() { const m = this.vez(); return m ? [m] : []; },
   lugaresDe: m => CENA_DE[m.nome] || [m.nome],
-  de(m, quem) { const L = this.lugaresDe(m), F = ES.feitas || {}, p = ES.pinos || []; return TODAS().filter(q => q.quem === quem && L.includes(q.lugar)).sort((a, b) => (p.includes(b.id) - p.includes(a.id)) || (F[a.id] ? 1 : 0) - (F[b.id] ? 1 : 0) || (F[a.id] ? F[a.id].t : 0) - (F[b.id] ? F[b.id].t : 0)); },
+  de(m, quem) { const L = this.lugaresDe(m), F = ES.feitas || {}, p = [ES.vez]; return TODAS().filter(q => q.quem === quem && L.includes(q.lugar)).sort((a, b) => (p.includes(b.id) - p.includes(a.id)) || (F[a.id] ? 1 : 0) - (F[b.id] ? 1 : 0) || (F[a.id] ? F[a.id].t : 0) - (F[b.id] ? F[b.id].t : 0)); },
   espDe(m, quem) { return this.especiais().find(e => e.quem === quem && this.lugaresDe(m).includes(e.lugar)); },
   quemTem(m, id) { const q = LIC[id] || this.especiais().find(e => e.id === id); return q && m.ents.find(e => e.trab && e.t === q.quem); },
   toque(m, e) { // ela tocou em quem trabalha ali
     if (m.emFase) { e.bal = .5; Som.toca('riso'); return; } Guia.limpa(); e.bal = .5; e.feliz = T + 2; const esp = this.espDe(m, e.t); if (esp) return this.comecaEsp(esp.id, m, e); const l = this.de(m, e.t), q = l.find(q => q.id === m.missao) || l[0]; if (!q) { Som.toca('nota1'); FX.coracao(m.base(e).x, m.base(e).y - m.alt(e), 3); fala(null, `mor_${e.t}_1`, e).catch(() => { }); return; }
-    m.missao = null; ES.ultLic = q.id; Som.toca('certo'); FX.brilho(m.base(e).x, m.base(e).y - m.alt(e) * .8, 12); abreSobre('licao', { id: q.id, quem: e.t });
+    m.missao = null; ES.ultLic = q.id; Som.toca('certo'); FX.brilho(m.base(e).x, m.base(e).y - m.alt(e) * .8, 12); abreSobre(cenaDe(q.id), { id: q.id, quem: e.t });
   },
-  aoTerminar(id) { ES.pinos = (ES.pinos || []).filter(p => p !== id); ES.pinoEm = Date.now(); },
+  aoTerminar(id) { if (id === ES.vez) { ES.vez = null; ES.vezN = 0; } else ES.vezN = (ES.vezN || 0) + 1; ES.ultimas = [id, ...(ES.ultimas || []).filter(q => q !== id)].slice(0, 6); },
   // balãozinho em cima de quem tem missão
-  sinais(c, m) { for (const e of m.ents) { if (!e.trab) continue; const esp = this.espDe(m, e.t), l = esp ? [1] : this.de(m, e.t); if (!l.length) continue; const nova = esp || !this.feita(l[0].id), b = m.base(e), x = b.x + 6, y = b.y - m.alt(e) - 40 + Math.sin(T * 3 + e.id) * 6, r = nova ? 31 : 22; if (nova) luz(c, x, y, 74, '255,238,130', .8); c.fillStyle = nova ? '#ffe45c' : '#fff'; c.strokeStyle = COR; c.lineWidth = 4.5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 9, y + r * .7); c.lineTo(x, y + r + 14); c.lineTo(x + 9, y + r * .7); c.fill(); c.stroke(); bala(c, x, y, r, nova ? '#ffe45c' : '#fff', false); figuraEm(c, esp ? 'coracao' : l[0].ic, x, y, r * 1.35); } },
-  comecaEsp(id, m, e) { if (id === 'banho') { m.parte('cuidacao', { soBanho: 1 }); return; } vai('dono', {}); }
+  sinais(c, m) {
+    const v = Chamado.aqui(m); for (const e of m.ents) {
+      if (!e.trab) continue; const esp = this.espDe(m, e.t), l = esp ? [1] : this.de(m, e.t); if (!l.length) continue; const da = v && v === e, b = m.base(e), x = b.x + 6, r = da ? 46 : 21, y = b.y - m.alt(e) - (da ? 66 : 38) + Math.sin(T * 3 + e.id) * (da ? 9 : 4);
+      if (da) { raios(c, x, y, 150, '255,236,120', T * .5); luz(c, x, y, 130 + Math.sin(T * 5) * 12, '255,238,130', .95); } c.fillStyle = da ? '#ffe45c' : '#fff'; c.strokeStyle = COR; c.lineWidth = da ? 5.5 : 4; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - r * .3, y + r * .7); c.lineTo(x, y + r + r * .45); c.lineTo(x + r * .3, y + r * .7); c.fill(); c.stroke(); bala(c, x, y, r, da ? '#ffe45c' : '#fff', false); figuraEm(c, esp ? esp.id === 'festao' ? 'balao_r' : 'coracao' : l[0].ic, x, y, r * 1.35);
+    }
+  },
+  comecaEsp(id, m, e) { if (id === 'festao') { roteiro(async f => { await fala(f, 'festa_vai', e); vai('festao', {}); }); return; } if (id === 'banho') { m.parte('cuidacao', { soBanho: 1 }); return; } vai('dono', {}); }
 };
 for (const k of Object.keys(MOR)) if (!VOZ_DE[k]) VOZ_DE[k] = k;
 
@@ -35,7 +45,7 @@ const Album = CENAS.album = {
   legendaTopo: 0, botoes: [], entra() { this.foto = baixo && baixo.foto; this.aba = this.aba || 0; this.pg = 0; Som.musica('casa'); this.anima = T; },
   pronta() { roteiro(async f => { await fala(f, 'album_abre'); }); },
   L() { return Math.min(1440, W - 36); }, x0() { return (W - this.L()) / 2; }, largo() { return this.L() >= 1400; }, yt() { return this.largo() ? 112 : 184; },
-  abas() { const k = [...Object.keys(MATERIA), 'av'], g = this.largo(), a = g ? this.x0() + 470 : this.x0() + 70, b = g ? this.x0() + this.L() - 400 : this.x0() + this.L() - 70, d = Math.min(120, (b - a) / 6); return k.map((m, i) => ({ m, i, x: (a + b) / 2 + (i - 3) * d, y: g ? 62 : 138, r: Math.min(40, d * .44) })); },
+  abas() { const k = [...Object.keys(MATERIA), 'av'], g = this.largo(), a = g ? this.x0() + 470 : this.x0() + 70, b = g ? this.x0() + this.L() - 400 : this.x0() + this.L() - 70, n = k.length - 1, d = Math.min(120, (b - a) / n); return k.map((m, i) => ({ m, i, x: (a + b) / 2 + (i - n / 2) * d, y: g ? 62 : 138, r: Math.min(40, d * .44) })); },
   lista() { const k = this.abas()[this.aba].m; return k === 'av' ? AVENT.map(([ic, n, f]) => ({ ic, n, f, on: 1 })) : TODAS().filter(q => q.m === k).map(q => ({ ic: q.ic, n: q.nome, id: q.id, on: Missoes.feita(q.id), e: (ES.feitas && ES.feitas[q.id] || {}).e || 0 })); },
   col() { return this.L() >= 1250 ? 5 : this.L() >= 1000 ? 4 : 3; }, pags() { return Math.max(1, Math.ceil(this.lista().length / (this.col() * 2))); },
   cartoes() {
@@ -47,7 +57,7 @@ const Album = CENAS.album = {
   solta(p) {
     if (p.and > 30) { if (Math.abs(p.x - p.x0) > 90 && Math.abs(p.x - p.x0) > Math.abs(p.y - p.y0)) this.vira(p.x < p.x0 ? 1 : -1); return; }
     for (const a of this.abas()) if (dist(p.x, p.y, a.x, a.y) < a.r + 10) { this.aba = a.i; this.pg = 0; this.anima = T; Som.toca('papel'); fala(null, a.m === 'av' ? 'Aventuras' : MATERIA[a.m][0]).catch(() => { }); return; }
-    for (const k of this.cartoes()) if (Math.abs(p.x - k.x) < k.w / 2 + 5 && Math.abs(p.y - k.y) < k.h / 2 + 5) { Som.toca('certo'); if (k.f) { if (sobre) fechaSobre(); return k.f(); } abreSobre('licao', { id: k.id }); return; }
+    for (const k of this.cartoes()) if (Math.abs(p.x - k.x) < k.w / 2 + 5 && Math.abs(p.y - k.y) < k.h / 2 + 5) { Som.toca('certo'); if (k.f) { if (sobre) fechaSobre(); return k.f(); } abreSobre(cenaDe(k.id), { id: k.id }); return; }
   }, anda() { },
   // nome em duas linhas quando nao cabe em uma
   linhas(c, t, w, tam) { c.font = `400 ${tam}px ${FONTE}`; if (c.measureText(t).width <= w) return [t]; const p = t.split(' '); let m = [t], md = 1e9; for (let i = 1; i < p.length; i++) { const a = p.slice(0, i).join(' '), b = p.slice(i).join(' '), d = Math.max(c.measureText(a).width, c.measureText(b).width); if (d < md) { md = d; m = [a, b]; } } return m; },

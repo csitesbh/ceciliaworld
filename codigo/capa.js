@@ -7,9 +7,15 @@ const Capa = {
   site: () => !!document.querySelector('link[rel=manifest]') && (location.protocol === 'https:' || /^(localhost|127\.)/.test(location.hostname)),
   // pede ao celular para não apagar o progresso dela quando faltar espaço (no Chrome não aparece pergunta nenhuma)
   segura() { try { if (window.chrome && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { } },
+  // a tela rosa com o logo sempre aparece: fica pelo menos MINIMO na tela, mesmo quando o celular carrega num instante, e só então mostra a setinha
+  MINIMO: 2600,
+  async abriu() {
+    const a = document.getElementById('abre'), dorme = ms => new Promise(r => setTimeout(r, ms)); if (!a) return; const falta = Math.max(250, this.MINIMO - (performance.now() - (window.T0 || performance.now())));
+    document.getElementById('prog').style.transition = `width ${falta}ms ease-in-out`; andaBarra(100); await dorme(falta + 180); a.classList.add('vai'); const cor = document.querySelector('meta[name=theme-color]'); if (cor) cor.content = '#2a1f63'; await dorme(520); a.remove();
+  },
   emPe() { return this.toque && innerHeight > innerWidth * 1.02; },
   // desenha um botão do jogo dentro de um botão da página, para ficarem iguais
-  bola(b, r, cor, ic) { const c = document.createElement('canvas'), m = r + 12, z = 2.6; c.width = c.height = Math.ceil(m * 2 * z); const g = c.getContext('2d'); g.scale(z, z); g.imageSmoothingQuality = 'high'; fazBala(g, m, m, r, cor, true); const s = SPR[ic], l = r * 1.24; if (IMG[ic]) g.drawImage(IMG[ic], m - l / 2, m - l * s[1] / s[0] / 2, l, l * s[1] / s[0]); b.replaceChildren(c); },
+  bola(b, r, cor, ic) { const c = document.createElement('canvas'), m = r + 12, z = 2.6; c.width = c.height = Math.ceil(m * 2 * z); const g = c.getContext('2d'); g.scale(z, z); g.imageSmoothingQuality = 'high'; fazBala(g, m, m, r, cor, true); const s = SPR[ic], l = r * (ic === 'i_seta' ? 1.5 : 1.24); if (IMG[ic]) g.drawImage(IMG[ic], m - l / 2, m - l * s[1] / s[0] / 2, l, l * s[1] / s[0]); b.replaceChildren(c); },
   pronta() {
     const q = id => document.getElementById(id); this.bola(q('jogarpe'), 54, '#7bd13f', 'i_seta'); this.bola(q('papaipe'), 40, '#6f63d9', 'estrelinha'); q('jogarpe').onclick = () => this.joga();
     const lado = this.lado = document.createElement('button'); lado.id = 'instlado'; lado.className = 'inst'; document.body.append(lado); this.pe = q('instpe'); for (const b of this.site() ? [lado, this.pe] : []) { b.innerHTML = '<img src="icone192.png" alt=""><span>Instalar no celular</span>'; b.onclick = () => this.instala(); }

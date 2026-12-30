@@ -17,6 +17,8 @@ const GENTE = {
   cao: { alt: 165, mao: [[.655, .47]], cab: [.525, .115, .54, -.10], boca: [.655, .46], rosto: [.55, .27] }
 };
 const MORADORES = Object.keys(MOR); for (const k of MORADORES) { const m = MOR[k]; GENTE[k] = { alt: m.alt, perna: m.perna, mao: m.mao, cab: m.cab, boca: m.boca, rosto: m.rosto }; }
+// quem já usa chapéu: o outro senta em cima dele, empilhado (x, altura da aba, largura)
+for (const [k, x, y, l] of [['bone', .55, .088, .62], ['carteiro', .506, .072, .74], ['policial', .632, .072, .54], ['bombeiro', .522, .086, .56], ['enferm', .482, .072, .72], ['pizzaiolo', .508, .086, .66], ['fazendeiro', .496, .068, .52], ['salvavidas', .60, .068, .52], ['magica', .492, .040, .66], ['pipoca', .497, .052, .66], ['vovo', .50, .092, .74]]) GENTE[k].cab = [x, y, l, -.03];
 const corpo = e => GENTE[e.t === 'ela' ? e.roupa : e.t], desenhoDe = e => e.t === 'ela' ? e.roupa : e.t;
 const larguraG = (n, G) => G.alt * SPR[n][0] / SPR[n][1];
 
@@ -103,6 +105,20 @@ function medidas(e, modo) {
   return { n, G, w, h, k: w / s[0], ae, ad, se, sd, off, dy, rot, sy, baixo: G.perna ? h * (1 - G.perna[3]) : 0 };
 }
 const L_ANDA = { fitas: .19, fuba: .30, ceu: .20 };
+/* A perna dobra aos poucos a partir do quadril, como se fosse de pano: não aparece emenda nem ponta. Andando, a canela encolhe um pouquinho quando o pé sobe;
+   sentada (desce = quanto o corpo baixa), a coxa encurta e o sapato continua inteiro. */
+function pernaDobra(c, im, q, L, k, X, Y, ang, sobe, desce, desde) {
+  const z = im.width / q[2], y0 = q[1], y1 = q[1] + q[3], faixa = (de, ate, alto) => c.drawImage(im, 0, (de - y0) * z, im.width, (ate - de) * z, q[0] - q[4], 0, q[2], alto); c.save(); c.translate(X + q[4] * k, Y); c.scale(k, k); if (desde) { c.beginPath(); c.rect(-900, desde, 1800, 900); c.clip(); } // sentada de saia: a perna só aparece da barra para baixo
+  if (desce) {
+    const o = desce / k, m = L.sap; c.save(); c.translate(0, y0 + o); faixa(y0, L.quadril, L.quadril - y0 + 1); c.translate(0, L.quadril - y0); faixa(L.quadril, m, m - L.quadril - o + 1); c.restore(); c.translate(0, m); faixa(m, m + 9, 9); c.rotate(ang * .6); faixa(m, y1, y1 - m);
+  } else if (!ang && !sobe) { c.translate(0, y0); faixa(y0, y1, y1 - y0); }
+  else {
+    ang = clamp(ang, -.46, .46); const u = L.u || 1, a = L.dobra, N = clamp(Math.ceil(Math.abs(ang) * q[2] * k * ZOOM * E * .5), 3, 14), t = 55 * u, d = t / N, m = Math.max(L.sap, a + 56 * u), r = 1 - Math.min(L.sap > a + 40 * u ? .45 : .22, sobe / k / (m - a)); let x = 0, y = a; c.save(); c.translate(0, y0); faixa(y0, a, a - y0 + 1); c.restore();
+    for (let i = 0; i < N; i++) { const f = ang * (i + .5) / N; c.save(); c.translate(x, y); c.rotate(f); faixa(a + i * d, a + i * d + d + 5, (d + 5) * r); c.restore(); x -= Math.sin(f) * d * r; y += Math.cos(f) * d * r; }
+    c.translate(x, y); c.rotate(ang); faixa(a + t, m + 2, (m + 2 - a - t) * r); c.translate(0, (m - a - t) * r); faixa(m, y1, y1 - m);
+  }
+  c.restore();
+}
 function pintaGente(c, e, x, y, modo, m) {
   if (!temGente(e.t)) return;
   if (desenhoDe(e) === 'cec') Boneca.olha(); const M = medidas(e, modo), { n, G, w, h, k } = M, s = SPR[n], L = CAM[n]; c.save(); c.translate(x, y - M.dy - (e.salto || 0)); if (e.bal > 0) { const b = Math.sin(e.bal * 26) * .07 * Math.min(1, e.bal * 2.4); c.scale(1 + b, 1 - b); }
@@ -113,11 +129,11 @@ function pintaGente(c, e, x, y, modo, m) {
   if (L && (L.e || L.x)) {
     if (L.x) { const cao = n === 'cao', feliz = e.feliz > T || e.falando || e.aceno > T; peca(n + '_x', L.x, cao ? Math.sin(T * (feliz ? 19 : 5) + e.fase) * (feliz ? .26 : .10) : feliz ? Math.sin(T * 10) * .30 : Math.sin(T * 1.6 + e.fase) * .05, 0, M.off); }
     if (L.e) for (const [p, ang, sobe] of [['e', M.ae, M.se], ['d', M.ad, M.sd]]) {
-      const q = L[p]; if (modo === 'senta' && !L.s) { // sentada: a coxa encurta e o pé continua do tamanho certo
+      const q = L[p]; if (L.dobra) pernaDobra(c, prep(n + '_p' + p, q[2] * k), q, L, k, X, Y, ang, sobe, modo === 'senta' && !L.s ? M.off : 0, modo === 'senta' && L.s && L.hem ? L.hem - 40 + M.off / k : 0); else if (modo === 'senta' && !L.s) { // sentada: a coxa encurta e o pé continua do tamanho certo
         const im = prep(n + '_p' + p, q[2] * k), z = im.width / q[2], yt = L.t - q[1]; c.save(); c.translate(X + q[4] * k, Y + L.t * k); c.rotate(ang); c.drawImage(im, 0, yt * z, im.width, im.height - yt * z, (q[0] - q[4]) * k, 0, q[2] * k, (q[3] - yt) * k); c.restore(); c.drawImage(im, 0, 0, im.width, yt * z, X + q[0] * k, Y + q[1] * k + M.off, q[2] * k, yt * k - M.off + 2);
       } else peca(n + '_p' + p, q, ang, sobe, 0);
     }
-    const chap = m && SPR[n + '_s'] && m.ents.some(f => f.pai === e && f.enc === 'cab' && !f.pego), b = prep(n + (chap ? '_s' : '_c'), w); if (b) c.drawImage(b, X, Y + M.off, w, h);
+    const chap = m && SPR[n + '_s'] && m.ents.some(f => f.pai === e && f.enc === 'cab' && !f.pego), b = prep(n === 'cec' && modo === 'senta' && !L.s ? Boneca.sentada() : n + (chap ? '_s' : '_c'), w); if (b) c.drawImage(b, X, Y + M.off, w, h);
   } else if (G.cauda && modo === 'senta') { const im = prep(n, w), z = im.width / s[0], hy = G.perna[3] * s[1]; c.drawImage(im, 0, (hy - 4) * z, im.width, (s[1] - hy + 4) * z, X, Y + M.off + (hy - 4) * k, w, (s[1] - hy + 4) * k * .55); c.drawImage(im, 0, 0, im.width, hy * z, X, Y + M.off, w, hy * k); }
   else c.drawImage(prep(n, w), X, Y, w, h);
   const F = FACE[n]; if (F) {

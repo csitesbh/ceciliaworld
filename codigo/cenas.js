@@ -56,9 +56,9 @@ const Padaria = CENAS.padaria = new Mundo({
   povo: { y: [628, 700], senta: 1, max: m => m.emFase ? 0 : 4, so: (m, t) => !m.emFase || CRIANCA[t] || m.moradores().filter(e => !CRIANCA[e.t]).length < 2, ponto: (m, t) => m.emFase ? (CRIANCA[t] ? [rnd(90, 1040), rnd(690, 703)] : [rnd(80, 400), rnd(580, 700)]) : m.cam > 900 || rnd() < .4 ? [rnd(1690, 2790), rnd(585, 700)] : CRIANCA[t] ? [rnd(90, 1500), rnd(640, 703)] : rnd() < .6 ? [rnd(90, 440), rnd(575, 700)] : [rnd(1170, 1480), rnd(575, 700)] },
   solto: { min: 6, x: [160, 2760], y: [612, 700], tipos: ['bolsa', 'mochila', 'varinha', 'flor', 'suco', 'sorvete', 'maca', 'balao_y', 'balao_r'] },
   monta() { this.cria('fuba', 1052, 450); const b = (t, x, y) => { const e = this.cria(t, x, y); e.frente = 130; return e; }; b('cesta2', 850, 392); b('massa', 540, 386); b('bolinho', 664, 388); this.cria('mesa', 250, 676); this.cria('banco_rosa', 110, 690); this.cria('banco_azul', 396, 690); },
-  arrumado() { if (!this.um('fuba')) this.cria('fuba', 1052, 450); const f = this.um('fuba'); f.x = 1052; f.y = 450; f.pai = null; if (!this.um('massa')) { const e = this.cria('massa', 540, 386); e.frente = 130; } const p = this.ents.filter(e => DEF[e.t].cat === 'comida' && !e.pai); p.slice(14).forEach(e => this.tira(e)); if (!this.um('cesta2')) { const e = this.cria('cesta2', 850, 392); e.frente = 130; } this.espalha(); }, passo(dt) { this.cuidaPovo(dt); },
+  arrumado() { if (!this.um('fuba')) this.cria('fuba', 1052, 450); const f = this.um('fuba'); f.x = 1052; f.y = 450; f.pai = null; f.trab = 1; f.ia = 1e9; this.ents.filter(e => e.t === 'bolo').forEach(e => this.tira(e)); if (!this.um('massa')) { const e = this.cria('massa', 540, 386); e.frente = 130; } const p = this.ents.filter(e => DEF[e.t].cat === 'comida' && !e.pai); p.slice(14).forEach(e => this.tira(e)); if (!this.um('cesta2')) { const e = this.cria('cesta2', 850, 392); e.frente = 130; } this.espalha(); }, passo(dt) { this.cuidaPovo(dt); },
   chega() { return [560, 640]; }, podePegar(e) { return e.t !== 'fuba'; },
-  comeca(a) { ES.aqui = 'padaria'; this.escuro = 0; this.balT = 0; this.emFase = !!a.fase; this.comecaPovo(); this.emFase = false; this.zonas = [{ x: 492, y: 88, w: 326, h: 260, da: 'pao', toque: (x, y) => { const e = this.cria('pao', x, 560 + rnd(20, 60)); e.z = e.y - y; Som.toca('pop'); } }, { x: 1345, y: 300, w: 168, h: 184, da: 'pao2', toque: () => { const e = this.cria('pao2', 1350 + rnd(-40, 60), 610); e.z = 150; e.vz = 300; Som.toca('pop'); } }, { x: 1160, y: 165, w: 190, h: 140, toque: () => this.fogueira() }, { x: 604, y: 28, w: 122, h: 82, toque: () => { this.lamp[0] ^= 1; Som.toca('clique'); } }, { x: 1010, y: 28, w: 122, h: 82, toque: () => { this.lamp[1] ^= 1; Som.toca('clique'); } }, { x: 0, y: 10, w: 175, h: 180, toque: () => { Som.toca('folha'); FX.folha(90, 90, 7); } }, { x: 30, y: 205, w: 138, h: 162, da: 'flor', toque: () => { Som.toca('folha'); FX.folha(100, 270, 5); } }, { x: 1462, y: 40, w: 138, h: 296, toque: () => { Som.toca('riso'); FX.coracao(1540, 200, 3); } }]; if (!a.fase) roteiro(async f => { const q = this.um('fuba'); await pausa(f, 700); await fala(f, 'fuba_oi', q); }); },
+  comeca(a) { ES.aqui = 'padaria'; this.escuro = 0; this.balT = 0; this.emFase = !!a.fase; this.comecaPovo(); this.emFase = false; this.zonas = [{ x: 492, y: 88, w: 326, h: 260, da: 'pao', toque: (x, y) => { const e = this.cria('pao', x, 560 + rnd(20, 60)); e.z = e.y - y; Som.toca('pop'); } }, { x: 1345, y: 300, w: 168, h: 184, da: 'pao2', toque: () => { const e = this.cria('pao2', 1350 + rnd(-40, 60), 610); e.z = 150; e.vz = 300; Som.toca('pop'); } }, { x: 1160, y: 165, w: 190, h: 140, toque: () => this.fogueira() }, { x: 604, y: 28, w: 122, h: 82, toque: () => { this.lamp[0] ^= 1; Som.toca('clique'); } }, { x: 1010, y: 28, w: 122, h: 82, toque: () => { this.lamp[1] ^= 1; Som.toca('clique'); } }, { x: 0, y: 10, w: 175, h: 180, toque: () => { Som.toca('folha'); FX.folha(90, 90, 7); } }, { x: 30, y: 205, w: 138, h: 162, da: 'flor', toque: () => { Som.toca('folha'); FX.folha(100, 270, 5); } }, { x: 1462, y: 40, w: 138, h: 296, toque: () => { Som.toca('riso'); FX.coracao(1540, 200, 3); } }]; this.foco = null; if (!a.fase && a.missao && Chamado.recebe(this, a.missao)) return; if (!a.fase) roteiro(async f => { const q = this.um('fuba'); await pausa(f, 700); await fala(f, 'fuba_oi', q); }); },
   fogueira() { Som.toca('fogo'); this.fogo = T + 1.4; FX.brilho(1255, 250, 8); },
   largou(e, fx, fy) {
     if (e.t === 'massa' && dist(fx, fy - 40, 1255, 245) < 150) { this.tira(e); this.fogueira(); const t0 = T; espera(null, () => T > t0 + 2.4).then(() => { if (cena !== this) return; Som.toca('ding'); FX.brilho(1255, 240, 12); const n = this.cria('pao', 1180, 610); n.z = 350; n.vz = 200; n.vx = -120; const d = this.cria('massa', 540, 386); d.frente = 130; d.bal = .5; }); return true; }
@@ -70,33 +70,24 @@ const Padaria = CENAS.padaria = new Mundo({
 });
 Padaria.botoes = [...setas(Padaria), botMapa(Padaria), botCaixa(Padaria), botRoupa(Padaria), botSai(Padaria)];
 
-/* ---------- a segunda sala: o cantinho do bolo ----------
-   ovo + leite + massa no prato grande viram um bolo. Tocou na prateleira, o ingrediente que falta pula sozinho para o prato. */
+/* ---------- a segunda sala: a cozinha da Dona Fubá ----------
+   O livro de receitas fica no balcão. O bolo que ela enfeitou fica no prato, um só. */
 {
-  const P = Padaria, X0 = 1600, PX = X0 + 806, PY = 374, ING = { leite: -72, ovo: -10, massa: 70 }, TAM = { leite: 50, ovo: 48, massa: 96 };
+  const P = Padaria, X0 = 1600, PX = X0 + 806, PY = 374;
   Object.assign(P, {
-    bate: 0,
-    noPrato(t) { return this.ents.find(e => e.t === t && !e.pai && !e.pego && Math.abs(e.x - PX) < 132 && Math.abs(e.y - PY) < 14); },
     monta2() { ES.padaria2 = 1; this.cria('mesa', X0 + 236, 668); this.cria('banco_azul', X0 + 96, 684); this.cria('banco_rosa', X0 + 384, 684); this.cria('planta', X0 + 1216, 580); },
-    fundo2(c) { if (this.cam + W < X0 + 600 || this.noPrato('bolo')) return; for (const t in ING) if (!this.noPrato(t)) pinta(c, t, PX + ING[t], PY + 2, { larg: TAM[t], alfa: .24 + .07 * Math.sin(T * 3) }); },
-    doce2() {
-      if (!this.emFase && !this.viuBolo && this.cam > X0 - W * .45 && this.camAlvo === null) { this.viuBolo = 1; if (!this.noPrato('bolo')) { fala(null, 'fuba_bolo', this.um('fuba')).catch(() => { }); dica(() => { const t = ['ovo', 'leite', 'massa'].find(t => !this.noPrato(t)); return this.noPrato('bolo') || this.bate || !t || this.cam < 900 ? null : { x: X0 + { leite: 692, ovo: 842, massa: 980 }[t] - this.cam, y: 168 }; }, null, 5); } }
-      for (const e of this.ents) if (e.pulo) { const q = e.pulo, k = e.pego || e.pai ? 2 : (T - q.t) / .46; if (k >= 1) { e.pulo = null; if (k < 2) { e.x = q.x1; e.z = 0; e.vz = 0; e.bal = .3; Som.toca('solta'); } } else { e.x = lerp(q.x0, q.x1, k); e.z = lerp(q.z0, 0, k) + Math.sin(k * 3.14) * 46; e.vz = 0; } } // pulinho da prateleira até o prato
-      const tem = Object.keys(ING).map(t => this.noPrato(t)); if (!this.bate) { if (tem.every(e => e && e.z < 2 && !e.pulo)) { this.bate = T + 1.5; Som.toca('giro'); } return; }
-      if (!tem.every(Boolean)) { this.bate = 0; return; } tem.forEach(e => { if (!(e.bal > .05)) e.bal = .3; }); if (rnd() < .4) FX.brilho(PX + rnd(-110, 110), PY - rnd(10, 90), 1);
-      if (T > this.bate) { this.bate = 0; tem.forEach(e => this.tira(e)); const l = this.ents.filter(e => e.t === 'bolo'); if (l.length > 2) this.tira(l[0]); const b = this.cria('bolo', PX, PY); b.z = 20; b.vz = 260; b.bal = .5; FX.confete(46); FX.brilho(PX, PY - 130, 26); Som.toca('vitoria'); this.moradores().forEach(e => { if (!e.pai) e.feliz = T + 3; }); fala(null, 'fuba_bolo_ok', this.um('fuba')).catch(() => { }); }
-    }
+    fundo2(c) {
+      if (this.cam + W < X0 + 420) return; const b = (ES.pratos || {}).r_bolo; if (b) desenhaPrato(c, 'r_bolo', b, PX, PY + 8, 190); const x = X0 + (b ? 1010 : 806), y = PY - 6, z = 1 + Math.sin(T * 3) * .03; luz(c, x, y - 60, 170, '255,236,130', .7 + Math.sin(T * 4) * .15); c.save(); c.translate(x, y); c.scale(z, z); livroReceitas(c, 0, 0, 190); c.restore();
+    },
+    abreLivro() { if (this.emFase) return; Som.toca('papel'); abreSobre('mesa', {}); }, fazBolo() { if (this.emFase) return; Som.toca('certo'); abreSobre('receita', { id: 'r_bolo', quem: 'fuba' }); }
   });
   const antes = (k, fn) => { const f0 = P[k]; P[k] = function (...a) { return fn.call(this, f0, a); }; };
   antes('monta', function (f, a) { f.apply(this, a); this.monta2(); });
   antes('arrumado', function (f, a) { if (!ES.padaria2) this.monta2(); f.apply(this, a); });
-  antes('passo', function (f, a) { f.apply(this, a); this.doce2(); });
-  antes('largou', function (f, a) { const [e, fx, fy] = a, D = DEF[e.t]; if (!D.gente && !D.voa && (D.cat !== 'movel' || e.t === 'bolo') && fx > X0 + 470 && fx < X0 + 1146 && fy > 180 && fy < 440) { const prato = Math.abs(fx - PX) < 140; e.x = prato && e.t === 'bolo' ? PX : prato && ING[e.t] !== undefined && !this.noPrato(e.t) ? PX + ING[e.t] : clamp(fx, X0 + 500, X0 + 1116); e.y = prato ? PY : PY + 2; e.z = Math.max(0, e.y - fy); e.vz = 0; Som.toca('solta'); return true; } return f.apply(this, a); });
   antes('comeca', function (f, a) {
-    this.bate = 0; this.viuBolo = 0; f.apply(this, a); const pega = t => (x, y) => { Som.toca('pop'); if (this.ents.filter(e => e.t === t && !e.pai).length > 3) return; const vai_ = !this.noPrato(t) && !this.noPrato('bolo') && !this.bate, e = this.cria(t, x, vai_ ? PY : rnd(590, 650)); e.z = e.y - y; if (vai_) e.pulo = { x0: x, x1: PX + ING[t], z0: e.z, t: T }; };
-    const z = (x, y, x1, y1, toque, da) => this.zonas.push({ x: X0 + x, y, w: x1 - x, h: y1 - y, toque, ...(da ? { da } : {}) });
-    z(626, 84, 758, 206, pega('leite'), 'leite'); z(768, 116, 918, 206, pega('ovo'), 'ovo'); z(922, 112, 1040, 206, pega('massa'), 'massa'); z(948, 270, 1146, 402, (x, y) => { const e = this.cria('bolinho', x, rnd(570, 630)); e.z = e.y - y; Som.toca('pop'); }, 'bolinho');
-    z(478, 246, 616, 388, (x, y) => { Som.toca('caixa'); FX.brilho(x, y - 40, 10); }); z(30, 24, 436, 320, () => { Som.toca('riso'); FX.coracao(X0 + 232, 190, 3); }); z(1134, 100, 1276, 250, () => { Som.toca('plim'); FX.brilho(X0 + 1206, 180, 10); });
+    f.apply(this, a); const z = (x, y, x1, y1, toque, da) => this.zonas.push({ x: X0 + x, y, w: x1 - x, h: y1 - y, toque, ...(da ? { da } : {}) });
+    z(620, 84, 1044, 208, () => this.fazBolo()); z(626, 230, 1160, 402, () => this.abreLivro());
+    z(478, 246, 616, 388, (x, y) => { Som.toca('caixa'); FX.brilho(x, y - 40, 10); }); z(30, 24, 436, 320, () => { Som.toca('riso'); FX.coracao(X0 + 232, 190, 3); }); z(1134, 100, 1276, 250, () => this.fazBolo());
     z(450, 24, 552, 110, () => { this.lamp[2] ^= 1; Som.toca('clique'); }); z(1050, 24, 1150, 110, () => { this.lamp[3] ^= 1; Som.toca('clique'); });
   });
 }
